@@ -1,0 +1,32 @@
+{
+  "empty": {
+    "title": "Словник порожній",
+    "subtitle": "Читайте книги та зберігайте слова, щоб почати практику.",
+    "back": "Повернутися до бібліотеки"
+  },
+  "nav": {
+    "back": "Назад"
+  },
+  "tabs": {
+    "flashcards": "Картки",
+    "quiz": "AI Квіз"
+  },
+  "flashcards": {
+    "counter": "Слово {{current}} з {{total}}",
+    "flipHint": "Натисніть, щоб перевернути",
+    "regenerate": "Оновити AI",
+    "regenerating": "Оновлення...",
+    "next": "Наступне слово"
+  },
+  "details": {
+    "definition": "Значення",
+    "example": "Приклад",
+    "context": "Контекст"
+  },
+  "quiz": {
+    "loading": "AI генерує питання...",
+    "counter": "Питання {{current}} з {{total}}",
+    "loadError": "Не вдалося завантажити квіз.",
+    "completed": "Квіз завершено! Ваш результат: {{score}}/{{total}}"
+  }
+}

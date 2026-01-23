@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SavedWord } from '../types';
 import { ArrowLeft, RefreshCw, BrainCircuit, BookOpen, MessageCircle, Sparkles, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { generateExercise, analyzeWordForDictionary } from '../services/geminiService';
 import { useStore } from '../store';
 
@@ -12,6 +13,8 @@ interface Props {
 
 const Exercises: React.FC<Props> = ({ words, onBack }) => {
   const updateWord = useStore(state => state.updateWord);
+  const aiResponseLanguage = useStore(state => state.aiResponseLanguage);
+  const { t } = useTranslation(['exercises']);
 
   const [mode, setMode] = useState<'flashcards' | 'quiz'>('flashcards');
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
@@ -33,7 +36,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
 
   const loadQuiz = async () => {
     setQuizLoading(true);
-    const questions = await generateExercise(words);
+    const questions = await generateExercise(words, aiResponseLanguage);
     setQuizQuestions(questions);
     setQuizLoading(false);
   };
@@ -50,7 +53,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
          setQuizIndex(i => i + 1);
          setSelectedAnswer(null);
        } else {
-         alert(`Квіз завершено! Ваш результат: ${quizScore + (answer === quizQuestions[quizIndex].answer ? 1 : 0)}/${quizQuestions.length}`);
+         alert(t('quiz.completed', { ns: 'exercises', score: quizScore + (answer === quizQuestions[quizIndex].answer ? 1 : 0), total: quizQuestions.length }));
          setMode('flashcards');
          setQuizIndex(0);
          setQuizScore(0);
@@ -74,7 +77,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
     const currentWord = words[currentCardIndex];
     
     try {
-      const analysis = await analyzeWordForDictionary(currentWord.original, currentWord.context);
+      const analysis = await analyzeWordForDictionary(currentWord.original, currentWord.context, aiResponseLanguage);
       
       updateWord(currentWord.id, {
         translation: analysis.translation,
@@ -93,9 +96,9 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
     return (
        <div className="min-h-screen bg-paper flex flex-col items-center justify-center p-6 text-center">
           <BrainCircuit className="w-16 h-16 text-stone-300 mb-4" />
-          <h2 className="text-xl font-bold font-display text-ink">Словник порожній</h2>
-          <p className="text-stone-500 mb-6 font-sans">Читайте книги та зберігайте слова, щоб почати практику.</p>
-          <button onClick={onBack} className="text-accent font-medium hover:underline">Повернутися до бібліотеки</button>
+          <h2 className="text-xl font-bold font-display text-ink">{t('empty.title', { ns: 'exercises' })}</h2>
+          <p className="text-stone-500 mb-6 font-sans">{t('empty.subtitle', { ns: 'exercises' })}</p>
+          <button onClick={onBack} className="text-accent font-medium hover:underline">{t('empty.back', { ns: 'exercises' })}</button>
        </div>
     );
   }
@@ -107,7 +110,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
       <header className="p-4 flex items-center justify-between bg-white border-b border-stone-200">
         <button onClick={onBack} className="p-2 hover:bg-stone-100 rounded-full flex items-center gap-2 text-stone-500 font-sans">
           <ArrowLeft className="text-ink" size={20} />
-          <span className="hidden sm:inline text-sm font-medium">Назад</span>
+          <span className="hidden sm:inline text-sm font-medium">{t('nav.back', { ns: 'exercises' })}</span>
         </button>
 
         <div className="flex gap-2 bg-stone-100 p-1 rounded-lg">
@@ -115,13 +118,13 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
              onClick={() => setMode('flashcards')}
              className={`px-4 py-1.5 rounded-md text-sm font-medium transition font-sans ${mode === 'flashcards' ? 'bg-white shadow text-ink' : 'text-stone-500 hover:text-stone-700'}`}
            >
-             Картки
+             {t('tabs.flashcards', { ns: 'exercises' })}
            </button>
            <button 
              onClick={() => setMode('quiz')}
              className={`px-4 py-1.5 rounded-md text-sm font-medium transition font-sans ${mode === 'quiz' ? 'bg-white shadow text-ink' : 'text-stone-500 hover:text-stone-700'}`}
            >
-             AI Квіз
+             {t('tabs.quiz', { ns: 'exercises' })}
            </button>
         </div>
 
@@ -133,7 +136,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
         {mode === 'flashcards' && (
           <div className="w-full max-w-md perspective-1000">
             <div className="text-center mb-4 text-stone-400 text-sm font-sans">
-               Слово {currentCardIndex + 1} з {words.length}
+               {t('flashcards.counter', { ns: 'exercises', current: currentCardIndex + 1, total: words.length })}
             </div>
             
             <motion.div
@@ -161,7 +164,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
 
                 <h2 className="text-4xl font-display font-bold text-ink mb-2 italic text-center">{currentWord.original}</h2>
                 <div className="mt-4 text-stone-300 flex items-center gap-2 text-xs font-sans">
-                  <RefreshCw size={12} /> <span>Натисніть, щоб перевернути</span>
+                  <RefreshCw size={12} /> <span>{t('flashcards.flipHint', { ns: 'exercises' })}</span>
                 </div>
               </div>
 
@@ -177,7 +180,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                   className="absolute top-4 right-4 text-stone-500 hover:text-accent transition-colors flex items-center gap-2 bg-stone-800/50 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest border border-stone-700"
                 >
                   {isRegenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                  {isRegenerating ? "Оновлення..." : `Оновити AI`}
+                  {isRegenerating ? t('flashcards.regenerating', { ns: 'exercises' }) : t('flashcards.regenerate', { ns: 'exercises' })}
                 </button>
 
                 <div className="text-center mb-6 mt-4">
@@ -189,8 +192,8 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                    {currentWord.definition && (
                      <div className="bg-white/5 p-3 rounded-lg">
                        <div className="flex items-center gap-2 text-accent mb-1 text-xs font-bold uppercase tracking-wider">
-                         <BookOpen size={12} /> Значення
-                       </div>
+                        <BookOpen size={12} /> {t('details.definition', { ns: 'exercises' })}
+                      </div>
                        <p className="leading-relaxed font-serif">{currentWord.definition}</p>
                      </div>
                    )}
@@ -198,8 +201,8 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                    {currentWord.usage && (
                      <div className="bg-white/5 p-3 rounded-lg">
                        <div className="flex items-center gap-2 text-accent mb-1 text-xs font-bold uppercase tracking-wider">
-                         <MessageCircle size={12} /> Приклад
-                       </div>
+                        <MessageCircle size={12} /> {t('details.example', { ns: 'exercises' })}
+                      </div>
                        <p className="italic leading-relaxed font-serif">"{currentWord.usage}"</p>
                      </div>
                    )}
@@ -207,7 +210,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                    {/* Fallback to context if no generated fields yet */}
                    {!currentWord.definition && !currentWord.usage && (
                      <div className="border-t border-stone-700 pt-4 mt-2 font-serif">
-                       <div className="text-xs text-stone-500 mb-1 uppercase tracking-widest">Контекст</div>
+                       <div className="text-xs text-stone-500 mb-1 uppercase tracking-widest">{t('details.context', { ns: 'exercises' })}</div>
                        <div className="italic">"{currentWord.context}"</div>
                      </div>
                    )}
@@ -221,7 +224,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                  className="flex items-center gap-2 px-6 py-3 bg-white border border-stone-200 rounded-full hover:border-accent hover:text-accent shadow-sm transition font-sans font-medium"
               >
                 <RefreshCw size={18} />
-                <span>Наступне слово</span>
+                <span>{t('flashcards.next', { ns: 'exercises' })}</span>
               </button>
             </div>
           </div>
@@ -232,12 +235,12 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
              {quizLoading ? (
                <div className="flex flex-col items-center text-stone-500">
                   <RefreshCw className="animate-spin w-8 h-8 mb-4 text-accent" />
-                  <p className="font-sans">AI генерує питання...</p>
+                  <p className="font-sans">{t('quiz.loading', { ns: 'exercises' })}</p>
                </div>
              ) : quizQuestions.length > 0 && quizIndex < quizQuestions.length ? (
                <div className="bg-white p-8 rounded-3xl shadow-xl border border-stone-100">
                   <div className="mb-6">
-                     <span className="text-xs font-bold text-accent uppercase tracking-wider font-sans">Питання {quizIndex + 1} з {quizQuestions.length}</span>
+                     <span className="text-xs font-bold text-accent uppercase tracking-wider font-sans">{t('quiz.counter', { ns: 'exercises', current: quizIndex + 1, total: quizQuestions.length })}</span>
                      <h3 className="text-2xl font-display italic mt-3 font-medium leading-relaxed text-ink">
                        {quizQuestions[quizIndex].question.split('___').map((part: string, i: number) => (
                          <React.Fragment key={i}>
@@ -275,7 +278,7 @@ const Exercises: React.FC<Props> = ({ words, onBack }) => {
                   </div>
                </div>
              ) : (
-                <div className="text-center text-red-500 font-sans">Не вдалося завантажити квіз.</div>
+                <div className="text-center text-red-500 font-sans">{t('quiz.loadError', { ns: 'exercises' })}</div>
              )}
            </div>
         )}

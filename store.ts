@@ -1,13 +1,14 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { Book, SavedWord, UserProgressAnalysis, ReaderSettings } from './types';
+import { Book, SavedWord, UserProgressAnalysis, ReaderSettings, AIResponseLanguage } from './types';
 
 interface AppState {
   books: Book[];
   savedWords: SavedWord[];
   userAnalysis: UserProgressAnalysis | null; // Cached analysis
   readerSettings: ReaderSettings; // New Settings
+  aiResponseLanguage: AIResponseLanguage;
   
   addBook: (book: Book) => void;
   deleteBook: (id: string) => void;
@@ -19,6 +20,7 @@ interface AppState {
 
   setUserAnalysis: (analysis: UserProgressAnalysis) => void;
   updateReaderSettings: (settings: Partial<ReaderSettings>) => void; // New Action
+  setAiResponseLanguage: (language: AIResponseLanguage) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -32,6 +34,7 @@ export const useStore = create<AppState>()(
         fontSize: 19,
         fontFamily: 'serif'
       },
+      aiResponseLanguage: 'uk',
 
       addBook: (book) => set((state) => ({ 
         books: [...state.books, book] 
@@ -70,6 +73,7 @@ export const useStore = create<AppState>()(
       updateReaderSettings: (settings) => set((state) => ({
         readerSettings: { ...state.readerSettings, ...settings }
       })),
+      setAiResponseLanguage: (language) => set({ aiResponseLanguage: language }),
     }),
     {
       name: 'linguist-storage',

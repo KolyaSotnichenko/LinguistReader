@@ -1,4 +1,3 @@
-
 export interface Book {
   id: string;
   title: string;
@@ -27,7 +26,15 @@ export interface FB2Metadata {
   cover: string | null;
 }
 
-export type ViewState = 'welcome' | 'library' | 'reader' | 'exercises' | 'add-book' | 'onboarding' | 'statistics';
+export type ViewState =
+  | "welcome"
+  | "library"
+  | "reader"
+  | "exercises"
+  | "add-book"
+  | "onboarding"
+  | "statistics";
+export type AIResponseLanguage = "uk" | "en";
 
 export interface DictionaryAnalysis {
   translation: string;
@@ -43,7 +50,7 @@ export interface GrammarAnalysis {
 
 export interface ChatMessage {
   id: string;
-  sender: 'user' | 'character';
+  sender: "user" | "character";
   text: string;
   timestamp: number;
 }
@@ -78,10 +85,10 @@ export interface UserProgressAnalysis {
   studyPlan: PersonalizedPlan;
 }
 
-export type ReaderTheme = 'paper' | 'sepia' | 'dark';
+export type ReaderTheme = "paper" | "sepia" | "dark";
 
 export interface ReaderSettings {
   theme: ReaderTheme;
   fontSize: number; // in px
-  fontFamily: 'serif' | 'sans';
+  fontFamily: "serif" | "sans";
 }

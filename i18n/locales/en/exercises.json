@@ -1,0 +1,32 @@
+{
+  "empty": {
+    "title": "Dictionary is empty",
+    "subtitle": "Read books and save words to start practicing.",
+    "back": "Back to library"
+  },
+  "nav": {
+    "back": "Back"
+  },
+  "tabs": {
+    "flashcards": "Cards",
+    "quiz": "AI Quiz"
+  },
+  "flashcards": {
+    "counter": "Word {{current}} of {{total}}",
+    "flipHint": "Tap to flip",
+    "regenerate": "Regenerate AI",
+    "regenerating": "Updating...",
+    "next": "Next word"
+  },
+  "details": {
+    "definition": "Definition",
+    "example": "Example",
+    "context": "Context"
+  },
+  "quiz": {
+    "loading": "AI is generating questions...",
+    "counter": "Question {{current}} of {{total}}",
+    "loadError": "Failed to load quiz.",
+    "completed": "Quiz finished! Your score: {{score}}/{{total}}"
+  }
+}

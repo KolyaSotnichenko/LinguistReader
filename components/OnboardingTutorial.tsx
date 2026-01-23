@@ -1,12 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, BookOpen, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onComplete: () => void;
 }
 
 const OnboardingTutorial: React.FC<Props> = ({ onComplete }) => {
+  const { t } = useTranslation(['onboarding']);
   return (
     <div className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-md flex items-center justify-center p-6">
       <motion.div 
@@ -29,22 +31,22 @@ const OnboardingTutorial: React.FC<Props> = ({ onComplete }) => {
           </div>
 
           <h2 className="text-3xl font-display font-bold text-ink mb-4">
-             Чудовий вибір!
+             {t('title', { ns: 'onboarding' })}
           </h2>
           
           <p className="text-stone-600 mb-8 leading-relaxed">
-            Бажаємо вам захоплюючої подорожі у світ англійської мови. Читайте, вивчайте нові слова та насолоджуйтеся кожною сторінкою!
+            {t('subtitle', { ns: 'onboarding' })}
           </p>
           
           <p className="text-sm text-stone-400 font-sans uppercase tracking-widest mb-8">
-            Let the story begin
+            {t('tagline', { ns: 'onboarding' })}
           </p>
 
           <button 
             onClick={onComplete}
             className="w-full bg-ink text-white py-4 rounded-xl text-lg font-medium shadow-xl hover:bg-accent transition-all flex items-center justify-center gap-3 group"
           >
-            Розпочати <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+            {t('cta', { ns: 'onboarding' })} <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
           </button>
         </motion.div>
       </motion.div>

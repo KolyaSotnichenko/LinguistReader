@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { ArrowLeft, X, Sparkles, Languages, BookmarkPlus, Loader2, Volume2, BrainCircuit, MessageSquare, Image as ImageIcon, Headphones, StopCircle, ScrollText, Search, GraduationCap, Wand2, Type, Sun, Moon, Coffee, Minus, Plus as PlusIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Book, GrammarAnalysis, ReaderTheme } from '../types';
 import { translateWord, analyzeWordForDictionary, generateWordImage, generateSceneIllustration, generateSpeech, generateRecap, analyzeGrammar, simplifyText } from '../services/geminiService';
 import { useStore } from '../store';
@@ -35,7 +36,9 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
   const addWord = useStore(state => state.addWord);
   const savedWords = useStore(state => state.savedWords);
   const settings = useStore(state => state.readerSettings);
+  const aiResponseLanguage = useStore(state => state.aiResponseLanguage);
   const updateSettings = useStore(state => state.updateReaderSettings);
+  const { t } = useTranslation(['reader']);
   
   const [currentParagraphIndex, setCurrentParagraphIndex] = useState(book.currentParagraphIndex || 0);
   const [direction, setDirection] = useState(0); // -1 for prev, 1 for next
@@ -281,7 +284,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
     const startIndex = Math.max(0, currentParagraphIndex - (PARAGRAPHS_PER_PAGE * 3));
     const contextContent = book.content.slice(startIndex, currentParagraphIndex);
     
-    const recap = await generateRecap(contextContent);
+    const recap = await generateRecap(contextContent, aiResponseLanguage);
     setRecapText(recap);
     setIsGeneratingRecap(false);
   };
@@ -290,7 +293,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
   const handleGrammarAnalysis = async () => {
      if (!selectionRange) return;
      setLoadingAction('grammar');
-     const analysis = await analyzeGrammar(selectionRange.text);
+     const analysis = await analyzeGrammar(selectionRange.text, aiResponseLanguage);
      setGrammarAnalysis(analysis);
      setShowGrammarModal(true);
      setLoadingAction(null);
@@ -301,7 +304,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
   const handleSimplify = async () => {
      if (!selectionRange) return;
      setLoadingAction('simplify');
-     const simplified = await simplifyText(selectionRange.text);
+     const simplified = await simplifyText(selectionRange.text, aiResponseLanguage);
      setAiResult({ type: 'simplify', content: simplified });
      setLoadingAction(null);
   };
@@ -367,7 +370,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
   const processTranslation = async () => {
     if (!selectedWord) return;
     setLoadingAction('translation');
-    const translation = await translateWord(selectedWord.text, selectedWord.context);
+    const translation = await translateWord(selectedWord.text, selectedWord.context, aiResponseLanguage);
     setAiResult({ type: 'translation', content: translation });
     setLoadingAction(null);
   };
@@ -377,7 +380,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
     setIsSaving(true);
     
     const [analysis, imageUrl] = await Promise.all([
-      analyzeWordForDictionary(selectedWord.text, selectedWord.context),
+      analyzeWordForDictionary(selectedWord.text, selectedWord.context, aiResponseLanguage),
       generateWordImage(selectedWord.text)
     ]);
     
@@ -405,7 +408,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
           <span 
             key={index} 
             className="bg-highlight/40 border-b-2 border-accent/30 rounded-sm cursor-pointer hover:bg-highlight/70 transition-colors"
-            title="Збережене слово"
+            title={t('highlights.savedWordTitle', { ns: 'reader' })}
           >
             {part}
           </span>
@@ -488,7 +491,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
              <button 
                 onClick={() => setShowSettings(!showSettings)}
                 className={`backdrop-blur-md p-2.5 rounded-full shadow-sm border transition-all ${theme.uiBg} ${theme.uiBorder} ${theme.uiText} ${theme.uiTextHover} ${showSettings ? 'border-accent text-accent' : ''}`}
-                title="Налаштування вигляду"
+                title={t('settings.title', { ns: 'reader' })}
               >
                 <Type size={18} />
              </button>
@@ -510,21 +513,21 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                           className={`p-3 rounded-lg flex flex-col items-center gap-1 border-2 transition-all ${settings.theme === 'paper' ? 'border-accent bg-[#F9F7F1]' : 'border-stone-100 bg-[#F9F7F1] opacity-60 hover:opacity-100'}`}
                         >
                           <Sun size={16} className="text-[#2D2A26]" />
-                          <span className="text-[10px] uppercase font-bold text-[#2D2A26]">Папір</span>
+                          <span className="text-[10px] uppercase font-bold text-[#2D2A26]">{t('settings.theme.paper', { ns: 'reader' })}</span>
                         </button>
                         <button 
                           onClick={() => updateSettings({ theme: 'sepia' })}
                           className={`p-3 rounded-lg flex flex-col items-center gap-1 border-2 transition-all ${settings.theme === 'sepia' ? 'border-accent bg-[#f4ecd8]' : 'border-stone-100 bg-[#f4ecd8] opacity-60 hover:opacity-100'}`}
                         >
                           <Coffee size={16} className="text-[#5b4636]" />
-                          <span className="text-[10px] uppercase font-bold text-[#5b4636]">Сепія</span>
+                          <span className="text-[10px] uppercase font-bold text-[#5b4636]">{t('settings.theme.sepia', { ns: 'reader' })}</span>
                         </button>
                         <button 
                           onClick={() => updateSettings({ theme: 'dark' })}
                           className={`p-3 rounded-lg flex flex-col items-center gap-1 border-2 transition-all ${settings.theme === 'dark' ? 'border-accent bg-[#1a1a1a]' : 'border-stone-600 bg-[#1a1a1a] opacity-60 hover:opacity-100'}`}
                         >
                           <Moon size={16} className="text-[#e5e5e5]" />
-                          <span className="text-[10px] uppercase font-bold text-[#e5e5e5]">Ніч</span>
+                          <span className="text-[10px] uppercase font-bold text-[#e5e5e5]">{t('settings.theme.night', { ns: 'reader' })}</span>
                         </button>
                       </div>
 
@@ -536,13 +539,13 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                            onClick={() => updateSettings({ fontFamily: 'serif' })}
                            className={`flex-1 py-1.5 text-sm font-serif rounded-md transition-all ${settings.fontFamily === 'serif' ? 'bg-white shadow text-ink font-bold' : 'text-stone-500'}`}
                         >
-                          Serif
+                          {t('settings.font.serif', { ns: 'reader' })}
                         </button>
                         <button 
                            onClick={() => updateSettings({ fontFamily: 'sans' })}
                            className={`flex-1 py-1.5 text-sm font-sans rounded-md transition-all ${settings.fontFamily === 'sans' ? 'bg-white shadow text-ink font-bold' : 'text-stone-500'}`}
                         >
-                          Sans
+                          {t('settings.font.sans', { ns: 'reader' })}
                         </button>
                       </div>
 
@@ -573,7 +576,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
            <button 
               onClick={handleRecap}
               className={`backdrop-blur-md p-2.5 rounded-full shadow-sm border transition-all ${theme.uiBg} ${theme.uiBorder} ${theme.uiText} hover:text-accent hover:border-accent`}
-              title="Короткий зміст (Recap)"
+              title={t('actions.recapTitle', { ns: 'reader' })}
             >
               <ScrollText size={18} />
            </button>
@@ -581,7 +584,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
            <button 
               onClick={handleVisualizeScene}
               className={`backdrop-blur-md p-2.5 rounded-full shadow-sm border transition-all ${theme.uiBg} ${theme.uiBorder} ${theme.uiText} hover:text-accent hover:border-accent`}
-              title="Візуалізувати сцену"
+              title={t('actions.visualizeTitle', { ns: 'reader' })}
             >
               <ImageIcon size={18} />
            </button>
@@ -589,19 +592,19 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
            <button 
               onClick={() => setShowChat(true)}
               className={`backdrop-blur-md px-3 py-2 rounded-full shadow-sm border transition-all ${theme.uiBg} ${theme.uiBorder} ${theme.uiText} hover:text-accent hover:border-accent flex items-center gap-2`}
-              title="Чат з персонажами"
+              title={t('actions.chatTitle', { ns: 'reader' })}
             >
               <MessageSquare size={18} />
-              <span className="font-sans font-bold text-xs uppercase tracking-wider hidden sm:inline">Чат</span>
+              <span className="font-sans font-bold text-xs uppercase tracking-wider hidden sm:inline">{t('actions.chatLabel', { ns: 'reader' })}</span>
             </button>
 
            <button 
               onClick={() => setShowQuiz(true)}
               className={`backdrop-blur-md px-3 py-2 rounded-full shadow-sm border transition-all ${theme.uiBg} ${theme.uiBorder} ${theme.uiText} hover:text-accent hover:border-accent flex items-center gap-2`}
-              title="Перевірити розуміння"
+              title={t('actions.quizTitle', { ns: 'reader' })}
             >
               <BrainCircuit size={18} />
-              <span className="font-sans font-bold text-xs uppercase tracking-wider hidden sm:inline">Квіз</span>
+              <span className="font-sans font-bold text-xs uppercase tracking-wider hidden sm:inline">{t('actions.quizLabel', { ns: 'reader' })}</span>
             </button>
         </div>
       </div>
@@ -648,7 +651,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
 
           {/* Footer on Paper */}
           <div className={`absolute bottom-6 left-0 right-0 flex justify-between items-center px-12 text-[10px] text-stone-400 font-sans uppercase tracking-widest ${theme.uiBorder} border-t pt-4 mx-12 mt-12`}>
-             <span>Сторінка {currentPage + 1}</span>
+             <span>{t('footer.page', { ns: 'reader', page: currentPage + 1 })}</span>
              <span>{progressPercentage}%</span>
           </div>
         </motion.div>
@@ -662,7 +665,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
             onClick={() => changePage(-1)}
             className={`${theme.uiText} ${theme.uiTextHover} disabled:opacity-30 transition-colors font-sans font-bold text-xs uppercase tracking-widest`}
           >
-            Назад
+            {t('nav.prev', { ns: 'reader' })}
           </button>
           <div className="w-px bg-stone-200"></div>
           <button 
@@ -670,7 +673,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
              onClick={() => changePage(1)}
              className={`${theme.text} hover:text-accent disabled:opacity-30 transition-colors font-sans font-bold text-xs uppercase tracking-widest`}
           >
-            Далі
+            {t('nav.next', { ns: 'reader' })}
           </button>
         </div>
       </div>
@@ -699,7 +702,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
             {loadingAction === 'translation' ? (
               <div className="flex items-center justify-center gap-2 text-sm text-stone-400 py-4">
                  <Loader2 size={16} className="animate-spin text-accent" />
-                 <span className="font-serif italic">AI думає...</span>
+                 <span className="font-serif italic">{t('popover.thinking', { ns: 'reader' })}</span>
               </div>
             ) : aiResult?.type === 'translation' ? (
               <div className="bg-[#FDFCF8] p-4 rounded-lg border border-stone-100">
@@ -711,12 +714,12 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                     className="w-full flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest font-bold bg-ink text-white py-3 rounded hover:bg-accent transition disabled:opacity-70"
                   >
                     {isSaving ? <Loader2 size={12} className="animate-spin" /> : <BookmarkPlus size={14} />}
-                    {isSaving ? "Зберігаємо..." : "У словник"}
+                    {isSaving ? t('popover.saving', { ns: 'reader' }) : t('popover.saveToDictionary', { ns: 'reader' })}
                   </button>
                 ) : (
                   <div className="text-[10px] uppercase tracking-widest text-center text-accent font-bold flex items-center justify-center gap-2 py-2">
                      <BookmarkPlus size={14} />
-                     Збережено
+                     {t('popover.saved', { ns: 'reader' })}
                   </div>
                 )}
               </div>
@@ -727,8 +730,8 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
               >
                 <div className="bg-stone-100 group-hover:bg-accent group-hover:text-white p-2.5 rounded-full text-stone-400 transition-colors"><Languages size={20} /></div>
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-ink">Перекласти / Визначити</span>
-                  <span className="text-xs text-stone-400 font-serif">Швидкий переклад</span>
+                  <span className="text-sm font-bold text-ink">{t('popover.translateTitle', { ns: 'reader' })}</span>
+                  <span className="text-xs text-stone-400 font-serif">{t('popover.translateSubtitle', { ns: 'reader' })}</span>
                 </div>
               </button>
             )}
@@ -750,7 +753,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                 className="bg-ink text-white px-5 py-3 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.2)] flex items-center gap-2 hover:bg-accent transition transform hover:-translate-y-1 disabled:opacity-80 disabled:hover:translate-y-0 disabled:cursor-wait"
              >
                {loadingAction === 'grammar' ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-               <span className="font-bold text-xs uppercase tracking-widest">Граматика</span>
+               <span className="font-bold text-xs uppercase tracking-widest">{t('actions.grammar', { ns: 'reader' })}</span>
              </button>
 
              <button 
@@ -759,7 +762,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                 className="bg-white text-ink border border-stone-200 px-5 py-3 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.1)] flex items-center gap-2 hover:border-accent hover:text-accent transition transform hover:-translate-y-1 disabled:opacity-80"
              >
                {loadingAction === 'simplify' ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
-               <span className="font-bold text-xs uppercase tracking-widest">Спростити</span>
+               <span className="font-bold text-xs uppercase tracking-widest">{t('actions.simplify', { ns: 'reader' })}</span>
              </button>
           </motion.div>
         )}
@@ -783,19 +786,19 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                    {isGeneratingImage ? (
                       <div className="flex flex-col items-center">
                         <Sparkles className="w-10 h-10 text-accent animate-pulse mb-4" />
-                        <p className="font-display italic text-stone-500 text-lg">AI уявляє сцену...</p>
+                        <p className="font-display italic text-stone-500 text-lg">{t('illustration.generating', { ns: 'reader' })}</p>
                       </div>
                    ) : illustrationUrl ? (
                       <img src={illustrationUrl} alt="AI Generated Scene" className="w-full h-full object-cover" />
                    ) : (
-                      <div className="text-stone-400">Не вдалося згенерувати зображення.</div>
+                      <div className="text-stone-400">{t('illustration.failed', { ns: 'reader' })}</div>
                    )}
                 </div>
                 <div className="w-full flex justify-between items-end px-2">
                    <div className="font-handwriting text-ink text-lg font-serif italic opacity-80">
-                     "Візуалізація сторінки {currentPage + 1}"
+                     "{t('illustration.caption', { ns: 'reader', page: currentPage + 1 })}"
                    </div>
-                   <button onClick={closeIllustration} className="text-xs uppercase font-bold tracking-widest text-stone-400 hover:text-ink">Закрити</button>
+                   <button onClick={closeIllustration} className="text-xs uppercase font-bold tracking-widest text-stone-400 hover:text-ink">{t('illustration.close', { ns: 'reader' })}</button>
                 </div>
              </motion.div>
            </motion.div>
@@ -818,15 +821,15 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                <div className="flex items-center gap-3 mb-6">
                  <div className="bg-orange-100 p-3 rounded-full text-orange-600"><ScrollText size={24} /></div>
                  <div>
-                   <h3 className="font-display font-bold text-2xl text-ink">Короткий зміст</h3>
-                   <p className="text-xs text-stone-500 font-sans uppercase tracking-widest">Раніше в історії...</p>
+                   <h3 className="font-display font-bold text-2xl text-ink">{t('recap.title', { ns: 'reader' })}</h3>
+                   <p className="text-xs text-stone-500 font-sans uppercase tracking-widest">{t('recap.subtitle', { ns: 'reader' })}</p>
                  </div>
                </div>
 
                {isGeneratingRecap ? (
                  <div className="flex flex-col items-center justify-center py-10">
                     <Loader2 className="w-8 h-8 text-accent animate-spin mb-3" />
-                    <p className="font-serif italic text-stone-500">Згадуємо події...</p>
+                    <p className="font-serif italic text-stone-500">{t('recap.loading', { ns: 'reader' })}</p>
                  </div>
                ) : (
                  <div className="prose prose-stone font-serif leading-relaxed text-stone-700">
@@ -852,23 +855,23 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
               <div className="p-6 border-b border-stone-100 flex justify-between items-center bg-white">
                  <div className="flex items-center gap-3">
                     <div className="bg-blue-50 p-2 rounded-lg"><GraduationCap size={20} className="text-blue-600" /></div>
-                    <span className="font-display font-bold text-xl text-ink">Граматичний Детектив</span>
+                    <span className="font-display font-bold text-xl text-ink">{t('grammar.title', { ns: 'reader' })}</span>
                  </div>
                  <button onClick={() => setShowGrammarModal(false)} className="p-2 hover:bg-stone-100 rounded-full text-stone-400 hover:text-ink"><X size={20} /></button>
               </div>
               <div className="p-8 overflow-y-auto leading-loose text-stone-600 font-sans space-y-6">
                  <div className="bg-white p-4 rounded-lg border border-stone-100 shadow-sm">
-                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-1 font-bold">Час (Tense)</div>
+                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-1 font-bold">{t('grammar.tenseLabel', { ns: 'reader' })}</div>
                    <div className="text-lg font-bold text-ink">{grammarAnalysis.tense}</div>
                  </div>
 
                  <div>
-                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-2 font-bold">Структура</div>
+                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-2 font-bold">{t('grammar.structureLabel', { ns: 'reader' })}</div>
                    <div className="font-serif italic text-lg border-l-2 border-accent pl-4">{grammarAnalysis.structure}</div>
                  </div>
 
                  <div>
-                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-2 font-bold">Пояснення</div>
+                   <div className="text-xs text-stone-400 uppercase tracking-widest mb-2 font-bold">{t('grammar.explanationLabel', { ns: 'reader' })}</div>
                    <p className="font-serif">{grammarAnalysis.explanation}</p>
                  </div>
               </div>
@@ -892,7 +895,7 @@ const Reader: React.FC<Props> = ({ book, onBack }) => {
                       <Wand2 size={20} className="text-accent" />
                     </div>
                     <span className="font-display font-bold text-xl text-ink">
-                      Спрощена версія (A2/B1)
+                      {t('simplify.title', { ns: 'reader' })}
                     </span>
                  </div>
                  <button onClick={() => { setAiResult(null); setSelectionRange(null); }} className="p-2 hover:bg-stone-100 rounded-full text-stone-400 hover:text-ink"><X size={20} /></button>

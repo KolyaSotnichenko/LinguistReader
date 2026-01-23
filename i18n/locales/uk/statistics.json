@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "back": "До бібліотеки"
+  },
+  "header": {
+    "title": "AI Центр Прогресу"
+  },
+  "actions": {
+    "refreshTitle": "Створити новий план",
+    "refreshLoading": "Аналіз...",
+    "refreshLabel": "Оновити план"
+  },
+  "stats": {
+    "totalBooks": "Всього Книг",
+    "savedWords": "Слів Збережено",
+    "estimateLevel": "Рівень (Оцінка)"
+  },
+  "analysis": {
+    "loading": "AI створює ваш персональний план...",
+    "archetypeLabel": "Ваш Архетип",
+    "bookLevelLabel": "Рівень книг",
+    "defaultLevel": "A1 - Початковий",
+    "levelFallback": "Рівень"
+  },
+  "plan": {
+    "title": "Тижневий план навчання",
+    "dailyGoalValue": "{{minutes}} хв",
+    "dailyGoalLabel": "Ціль на день",
+    "focusLabel": "Фокус тижня",
+    "milestoneLabel": "Наступна віха",
+    "tipsLabel": "Корисні поради"
+  },
+  "labels": {
+    "aiGenerated": "AI Generated"
+  },
+  "achievements": {
+    "title": "Досягнення"
+  },
+  "empty": {
+    "title": "Немає даних",
+    "subtitle": "Читайте книги та зберігайте слова, щоб ШІ створив ваш персональний план.",
+    "action": "Створити перший план"
+  }
+}

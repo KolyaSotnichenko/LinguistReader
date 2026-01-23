@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Бібліотека",
+    "subtitle": "Ваша колекція"
+  },
+  "actions": {
+    "statsTitle": "Статистика",
+    "statsLabel": "Прогрес",
+    "exercisesTitle": "Вправи",
+    "exercisesLabel": "Словник",
+    "addTitle": "Додати книгу",
+    "addLabel": "Додати"
+  },
+  "language": {
+    "label": "Мова",
+    "uk": "Українська",
+    "en": "English"
+  },
+  "settings": {
+    "title": "Налаштування",
+    "subtitle": "Мова інтерфейсу та ШІ",
+    "uiLanguageLabel": "Мова інтерфейсу",
+    "aiLanguageLabel": "Мова відповідей ШІ"
+  },
+  "pulse": {
+    "label": "Літературний пульс",
+    "read": "Читати"
+  },
+  "view": {
+    "gridTitle": "Сітка",
+    "listTitle": "Список"
+  },
+  "empty": {
+    "title": "Ваша полиця порожня",
+    "subtitle": "\"Кімната без книг подібна до тіла без душі.\" Завантажте свою першу FB2 книгу.",
+    "action": "Завантажити книгу"
+  },
+  "delete": {
+    "confirm": "Видалити книгу \"{{title}}\"?",
+    "title": "Видалити"
+  },
+  "badges": {
+    "new": "Нова"
+  },
+  "list": {
+    "progressLabel": "Прогрес",
+    "newLabel": "Нова книга"
+  },
+  "footer": {
+    "appName": "Linguist Reader",
+    "collectionCount": "Книг у колекції: {{count}}"
+  }
+}

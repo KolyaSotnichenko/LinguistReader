@@ -1,0 +1,18 @@
+{
+  "header": {
+    "title": "Character chat",
+    "subtitleWithName": "Chatting with {{name}}",
+    "subtitleEmpty": "Choose a character to start chatting"
+  },
+  "selection": {
+    "title": "Choose a character",
+    "loading": "Detecting characters...",
+    "empty": "No characters found",
+    "back": "Go back"
+  },
+  "input": {
+    "placeholder": "Message {{name}}...",
+    "changeCharacter": "Change character"
+  },
+  "introMessage": "Hi! I'm {{name}}. What would you like to talk about?"
+}

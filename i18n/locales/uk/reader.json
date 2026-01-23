@@ -1,0 +1,79 @@
+{
+  "highlights": {
+    "savedWordTitle": "Збережене слово"
+  },
+  "settings": {
+    "title": "Налаштування читача",
+    "theme": {
+      "paper": "Папір",
+      "sepia": "Сепія",
+      "night": "Ніч"
+    },
+    "font": {
+      "serif": "З засічками",
+      "sans": "Без засічок"
+    }
+  },
+  "actions": {
+    "recapTitle": "AI підсумок розділу",
+    "visualizeTitle": "Візуалізувати сцену",
+    "chatTitle": "Чат з персонажем",
+    "chatLabel": "Чат",
+    "quizTitle": "Квіз по розділу",
+    "quizLabel": "Квіз",
+    "grammar": "Граматика",
+    "simplify": "Спростити"
+  },
+  "footer": {
+    "page": "Сторінка {{page}}"
+  },
+  "nav": {
+    "prev": "Назад",
+    "next": "Далі"
+  },
+  "popover": {
+    "thinking": "Думаю...",
+    "saving": "Збереження...",
+    "saveToDictionary": "Зберегти у словник",
+    "saved": "Збережено",
+    "translateTitle": "Переклад",
+    "translateSubtitle": "Отримати швидкий переклад"
+  },
+  "illustration": {
+    "generating": "Створюю ілюстрацію...",
+    "failed": "Не вдалося створити ілюстрацію",
+    "caption": "Ілюстрація до сторінки {{page}}",
+    "close": "Закрити"
+  },
+  "recap": {
+    "title": "AI Підсумок",
+    "subtitle": "Короткий виклад прочитаного",
+    "loading": "Створюю підсумок..."
+  },
+  "grammar": {
+    "title": "Пояснення граматики",
+    "tenseLabel": "Час",
+    "structureLabel": "Структура",
+    "explanationLabel": "Пояснення"
+  },
+  "simplify": {
+    "title": "Спрощений текст"
+  },
+  "labels": {
+    "aiGenerated": "AI Generated"
+  },
+  "quiz": {
+    "title": "Квіз по розділу",
+    "loadingTitle": "Готуємо питання...",
+    "loadingSubtitle": "AI створює перевірку знань",
+    "completedTitle": "Квіз завершено",
+    "score": "Ваш результат: {{score}} з {{total}}",
+    "backToReading": "Повернутися до читання",
+    "counter": "Питання {{current}} з {{total}}",
+    "points": "Бали: {{score}}",
+    "explanationLabel": "Пояснення",
+    "next": "Наступне",
+    "finish": "Завершити",
+    "loadError": "Не вдалося завантажити питання."
+  }
+}

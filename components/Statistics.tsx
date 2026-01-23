@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, BarChart3, TrendingUp, Book, Brain, Loader2, Award, Trophy, Star, Target, Calendar, ListChecks, ArrowRight, RefreshCw, Lock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '../store';
 import { analyzeUserProgress } from '../services/geminiService';
 import { UserProgressAnalysis } from '../types';
@@ -15,6 +16,8 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
   const savedWords = useStore(state => state.savedWords);
   const cachedAnalysis = useStore(state => state.userAnalysis);
   const setUserAnalysis = useStore(state => state.setUserAnalysis);
+  const aiResponseLanguage = useStore(state => state.aiResponseLanguage);
+  const { t } = useTranslation(['statistics', 'achievements']);
   
   const [loading, setLoading] = useState(false);
 
@@ -35,7 +38,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
     try {
       const bookTitles = books.map(b => b.title);
       const words = savedWords.map(w => w.original);
-      const result = await analyzeUserProgress(bookTitles, words);
+      const result = await analyzeUserProgress(bookTitles, words, aiResponseLanguage);
       setUserAnalysis(result);
     } catch (error) {
       console.error("Analysis failed", error);
@@ -52,11 +55,11 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
       <header className="p-6 bg-white border-b border-stone-100 flex items-center justify-between">
         <button onClick={onBack} className="flex items-center gap-2 text-stone-500 hover:text-ink transition">
           <ArrowLeft size={20} />
-          <span className="font-sans font-medium">До бібліотеки</span>
+          <span className="font-sans font-medium">{t('nav.back', { ns: 'statistics' })}</span>
         </button>
         <div className="flex items-center gap-2 text-ink">
           <BarChart3 className="text-accent" />
-          <span className="font-display font-bold text-xl">AI Центр Прогресу</span>
+          <span className="font-display font-bold text-xl">{t('header.title', { ns: 'statistics' })}</span>
         </div>
         
         {/* Refresh Button */}
@@ -64,11 +67,11 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
           onClick={handleRefreshAnalysis}
           disabled={loading || (books.length === 0 && savedWords.length === 0)}
           className="flex items-center gap-2 text-stone-400 hover:text-accent disabled:opacity-50 transition-colors"
-          title="Створити новий план"
+          title={t('actions.refreshTitle', { ns: 'statistics' })}
         >
           <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           <span className="font-sans font-bold text-xs uppercase tracking-wider hidden sm:inline">
-            {loading ? "Аналіз..." : "Оновити план"}
+            {loading ? t('actions.refreshLoading', { ns: 'statistics' }) : t('actions.refreshLabel', { ns: 'statistics' })}
           </span>
         </button>
       </header>
@@ -83,7 +86,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                  <Book size={60} />
                </div>
                <div className="flex items-center gap-3 mb-2 text-stone-400 text-sm font-sans uppercase tracking-widest">
-                 <Book size={16} /> Всього Книг
+                 <Book size={16} /> {t('stats.totalBooks', { ns: 'statistics' })}
                </div>
                <div className="text-4xl font-display font-bold text-ink">{books.length}</div>
              </div>
@@ -93,7 +96,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                  <Brain size={60} />
                </div>
                <div className="flex items-center gap-3 mb-2 text-stone-400 text-sm font-sans uppercase tracking-widest">
-                 <Brain size={16} /> Слів Збережено
+                 <Brain size={16} /> {t('stats.savedWords', { ns: 'statistics' })}
                </div>
                <div className="text-4xl font-display font-bold text-ink">{savedWords.length}</div>
              </div>
@@ -103,7 +106,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                  <TrendingUp size={60} />
                </div>
                <div className="flex items-center gap-3 mb-2 text-stone-400 text-sm font-sans uppercase tracking-widest">
-                 <TrendingUp size={16} /> Рівень (Оцінка)
+                 <TrendingUp size={16} /> {t('stats.estimateLevel', { ns: 'statistics' })}
                </div>
                <div className="text-4xl font-display font-bold text-ink">
                  {savedWords.length > 50 ? 'B1' : savedWords.length > 100 ? 'B2' : 'A1/A2'}
@@ -122,7 +125,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                 {loading && !analysis ? (
                    <div className="flex flex-col items-center justify-center py-12">
                       <Loader2 className="w-10 h-10 text-accent animate-spin mb-4" />
-                      <p className="font-sans text-stone-500">AI створює ваш персональний план...</p>
+                      <p className="font-sans text-stone-500">{t('analysis.loading', { ns: 'statistics' })}</p>
                    </div>
                 ) : analysis ? (
                    <div className={`flex flex-col gap-12 ${loading ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -131,7 +134,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                       <div className="flex flex-col md:flex-row gap-8 items-start">
                           <div className="flex-1">
                              <div className="inline-block bg-accent/10 text-accent px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-4">
-                                Ваш Архетип
+                                {t('analysis.archetypeLabel', { ns: 'statistics' })}
                              </div>
                              <h2 className="text-4xl font-display font-bold text-ink mb-4">{analysis.archetype}</h2>
                              <p className="text-stone-600 text-lg leading-relaxed font-serif mb-6">
@@ -149,9 +152,9 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
 
                           {/* CEFR Level Badge */}
                           <div className="w-full md:w-auto bg-stone-900 text-white rounded-2xl p-6 min-w-[200px] text-center shadow-xl">
-                             <div className="text-stone-400 text-xs font-bold uppercase tracking-widest mb-2">Рівень книг</div>
+                             <div className="text-stone-400 text-xs font-bold uppercase tracking-widest mb-2">{t('analysis.bookLevelLabel', { ns: 'statistics' })}</div>
                              <div className="text-5xl font-display font-bold text-accent mb-1">{(analysis.cefrLevel || "A1").split(' ')[0]}</div>
-                             <div className="text-sm font-sans text-stone-300">{(analysis.cefrLevel || "A1 - Beginner").split('-')[1] || 'Level'}</div>
+                             <div className="text-sm font-sans text-stone-300">{(analysis.cefrLevel || t('analysis.defaultLevel', { ns: 'statistics' })).split('-')[1] || t('analysis.levelFallback', { ns: 'statistics' })}</div>
                           </div>
                       </div>
 
@@ -162,8 +165,8 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                         <div>
                           <div className="flex items-center gap-2 mb-6">
                              <Target className="text-accent" size={24} />
-                             <h3 className="font-display font-bold text-2xl text-ink">Тижневий план навчання</h3>
-                             <span className="bg-yellow-100 text-yellow-800 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider ml-2">AI Generated</span>
+                             <h3 className="font-display font-bold text-2xl text-ink">{t('plan.title', { ns: 'statistics' })}</h3>
+                             <span className="bg-yellow-100 text-yellow-800 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full tracking-wider ml-2">{t('labels.aiGenerated', { ns: 'statistics' })}</span>
                           </div>
 
                           <div className="bg-gradient-to-br from-stone-50 to-white border border-stone-200 rounded-2xl p-6 md:p-8">
@@ -174,8 +177,8 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                                    <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-3">
                                       <Calendar size={24} />
                                    </div>
-                                   <div className="text-3xl font-bold text-ink mb-1">{analysis.studyPlan.dailyGoalMinutes} хв</div>
-                                   <div className="text-xs text-stone-400 uppercase tracking-widest">Ціль на день</div>
+                                   <div className="text-3xl font-bold text-ink mb-1">{t('plan.dailyGoalValue', { ns: 'statistics', minutes: analysis.studyPlan.dailyGoalMinutes })}</div>
+                                   <div className="text-xs text-stone-400 uppercase tracking-widest">{t('plan.dailyGoalLabel', { ns: 'statistics' })}</div>
                                 </div>
 
                                 {/* Focus Area */}
@@ -184,7 +187,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                                       <Target size={24} />
                                    </div>
                                    <div className="text-xl font-bold text-ink mb-1 line-clamp-2">{analysis.studyPlan.focusArea}</div>
-                                   <div className="text-xs text-stone-400 uppercase tracking-widest">Фокус тижня</div>
+                                   <div className="text-xs text-stone-400 uppercase tracking-widest">{t('plan.focusLabel', { ns: 'statistics' })}</div>
                                 </div>
 
                                 {/* Milestone */}
@@ -193,13 +196,13 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                                       <Award size={24} />
                                    </div>
                                    <div className="text-xl font-bold text-ink mb-1 line-clamp-2">{analysis.studyPlan.nextMilestone}</div>
-                                   <div className="text-xs text-stone-400 uppercase tracking-widest">Наступна віха</div>
+                                   <div className="text-xs text-stone-400 uppercase tracking-widest">{t('plan.milestoneLabel', { ns: 'statistics' })}</div>
                                 </div>
                              </div>
 
                              <div className="mt-8">
                                 <h4 className="font-bold text-stone-600 mb-4 flex items-center gap-2">
-                                  <ListChecks size={18} /> Корисні поради
+                                  <ListChecks size={18} /> {t('plan.tipsLabel', { ns: 'statistics' })}
                                 </h4>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                    {analysis.studyPlan.tips.map((tip, i) => (
@@ -219,7 +222,7 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                       <div>
                          <div className="flex items-center gap-2 mb-6">
                            <Trophy className="text-yellow-500" size={24} />
-                           <h3 className="font-display font-bold text-2xl text-ink">Досягнення</h3>
+                           <h3 className="font-display font-bold text-2xl text-ink">{t('achievements.title', { ns: 'statistics' })}</h3>
                          </div>
                          
                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -245,10 +248,10 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                                  </div>
                                  <div>
                                    <div className={`font-bold font-sans text-sm ${isUnlocked ? 'text-ink' : 'text-stone-400'}`}>
-                                      {ach.title}
+                                      {t(`achievements.${ach.id}.title`, { ns: 'achievements', defaultValue: ach.title })}
                                    </div>
                                    <div className="text-xs text-stone-500 leading-snug mt-1">
-                                      {ach.description}
+                                      {t(`achievements.${ach.id}.description`, { ns: 'achievements', defaultValue: ach.description })}
                                    </div>
                                  </div>
                                </div>
@@ -263,15 +266,15 @@ const Statistics: React.FC<Props> = ({ onBack }) => {
                      <div className="bg-stone-100 p-6 rounded-full mb-4">
                         <BarChart3 className="w-12 h-12 text-stone-300" />
                      </div>
-                     <h3 className="text-2xl font-display font-bold text-ink mb-2">Немає даних</h3>
-                     <p className="text-stone-500 max-w-md mb-8">Читайте книги та зберігайте слова, щоб ШІ створив ваш персональний план.</p>
+                     <h3 className="text-2xl font-display font-bold text-ink mb-2">{t('empty.title', { ns: 'statistics' })}</h3>
+                     <p className="text-stone-500 max-w-md mb-8">{t('empty.subtitle', { ns: 'statistics' })}</p>
                      
                      <button 
                         onClick={handleRefreshAnalysis}
                         disabled={books.length === 0}
                         className="bg-accent text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
                      >
-                       Створити перший план
+                       {t('empty.action', { ns: 'statistics' })}
                      </button>
                    </div>
                 )}

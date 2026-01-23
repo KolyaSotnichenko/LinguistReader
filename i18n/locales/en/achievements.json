@@ -1,0 +1,36 @@
+{
+  "achievements": {
+    "first_step": {
+      "title": "First Step",
+      "description": "Save your first word to the dictionary."
+    },
+    "scholar_novice": {
+      "title": "Student",
+      "description": "Save 10 words."
+    },
+    "vocab_master": {
+      "title": "Word Master",
+      "description": "Save 50 words."
+    },
+    "bookworm_start": {
+      "title": "Adventure Begins",
+      "description": "Add 3 books to your library."
+    },
+    "page_turner": {
+      "title": "Page Turner",
+      "description": "Read at least 10 pages (80 paragraphs) in any book."
+    },
+    "finisher": {
+      "title": "Finisher",
+      "description": "Finish reading a book (reach the end)."
+    },
+    "night_owl": {
+      "title": "Night Owl",
+      "description": "Read a book late at night (after 22:00)."
+    },
+    "collector": {
+      "title": "Collector",
+      "description": "Build a library of 10 books."
+    }
+  }
+}

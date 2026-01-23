@@ -1,0 +1,53 @@
+{
+  "header": {
+    "title": "Library",
+    "subtitle": "Your collection"
+  },
+  "actions": {
+    "statsTitle": "Statistics",
+    "statsLabel": "Progress",
+    "exercisesTitle": "Exercises",
+    "exercisesLabel": "Dictionary",
+    "addTitle": "Add book",
+    "addLabel": "Add"
+  },
+  "language": {
+    "label": "Language",
+    "uk": "Українська",
+    "en": "English"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Interface and AI languages",
+    "uiLanguageLabel": "Interface language",
+    "aiLanguageLabel": "AI response language"
+  },
+  "pulse": {
+    "label": "Literary pulse",
+    "read": "Read"
+  },
+  "view": {
+    "gridTitle": "Grid",
+    "listTitle": "List"
+  },
+  "empty": {
+    "title": "Your shelf is empty",
+    "subtitle": "\"A room without books is like a body without a soul.\" Upload your first FB2 book.",
+    "action": "Upload a book"
+  },
+  "delete": {
+    "confirm": "Delete \"{{title}}\"?",
+    "title": "Delete"
+  },
+  "badges": {
+    "new": "New"
+  },
+  "list": {
+    "progressLabel": "Progress",
+    "newLabel": "New book"
+  },
+  "footer": {
+    "appName": "Linguist Reader",
+    "collectionCount": "Books in collection: {{count}}"
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, BookOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { parseFB2 } from '../utils/fb2Parser';
 import { Book } from '../types';
 import { v4 as uuidv4 } from 'uuid';
@@ -13,6 +14,8 @@ interface Props {
 const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
   const addBook = useStore(state => state.addBook);
   const books = useStore(state => state.books);
+  const { t, i18n } = useTranslation(['welcome', 'common']);
+  const currentLanguage = i18n.resolvedLanguage || i18n.language;
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -20,7 +23,7 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
 
   const processFile = async (file: File) => {
     if (!file.name.endsWith('.fb2')) {
-      alert("Будь ласка, завантажте файл у форматі .fb2");
+      alert(t('errors.invalidFile', { ns: 'common' }));
       return;
     }
     
@@ -31,7 +34,7 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
       // Check for duplicates
       const isDuplicate = books.some(b => b.title === metadata.title);
       if (isDuplicate) {
-        alert(`Книга "${metadata.title}" вже є у вашій бібліотеці.`);
+        alert(t('errors.duplicateBook', { ns: 'common', title: metadata.title }));
         setLoading(false);
         return;
       }
@@ -55,7 +58,7 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
       
     } catch (e) {
       console.error(e);
-      alert("Помилка читання файлу.");
+      alert(t('errors.readError', { ns: 'common' }));
       setLoading(false);
     }
   };
@@ -74,6 +77,24 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
       <div className="absolute top-[-20%] left-[-10%] w-[50vh] h-[50vh] bg-accent/5 rounded-full blur-3xl" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[60vh] h-[60vh] bg-stone-200/40 rounded-full blur-3xl" />
 
+      <div className="absolute top-6 right-6 z-20 flex items-center gap-3 text-xs font-sans">
+        <span className="text-stone-400 uppercase tracking-widest">{t('languageLabel', { ns: 'welcome' })}</span>
+        <div className="flex items-center bg-white/70 border border-stone-200 rounded-full p-1 shadow-sm">
+          <button
+            onClick={() => i18n.changeLanguage('uk')}
+            className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-widest transition ${currentLanguage === 'uk' ? 'bg-ink text-white' : 'text-stone-500 hover:text-ink'}`}
+          >
+            UA
+          </button>
+          <button
+            onClick={() => i18n.changeLanguage('en')}
+            className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-widest transition ${currentLanguage === 'en' ? 'bg-ink text-white' : 'text-stone-500 hover:text-ink'}`}
+          >
+            EN
+          </button>
+        </div>
+      </div>
+
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -87,10 +108,10 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
         </div>
 
         <h1 className="text-5xl font-display font-bold text-ink mb-4 italic tracking-tight">
-          Вітаємо!
+          {t('title', { ns: 'welcome' })}
         </h1>
         <p className="text-stone-500 mb-12 text-lg leading-relaxed font-sans font-light">
-          Завантажте свою першу книгу, щоб почати вивчати англійську з задоволенням та підтримкою ШІ.
+          {t('subtitle', { ns: 'welcome' })}
         </p>
 
         <motion.div
@@ -126,7 +147,7 @@ const WelcomeScreen: React.FC<Props> = ({ onBookLoaded }) => {
           )}
           
           <div className="text-sm font-medium text-stone-600">
-            {loading ? "Обробка книги..." : "Натисніть або перетягніть .fb2 файл сюди"}
+            {loading ? t('processing', { ns: 'welcome' }) : t('dropHint', { ns: 'welcome' })}
           </div>
         </motion.div>
       </motion.div>

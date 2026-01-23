@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "invalidFile": "Please upload a .fb2 file.",
+    "duplicateBook": "The book \"{{title}}\" is already in your library.",
+    "readError": "Failed to read the file."
+  }
+}

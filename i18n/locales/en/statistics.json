@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "back": "Back to library"
+  },
+  "header": {
+    "title": "AI Progress Center"
+  },
+  "actions": {
+    "refreshTitle": "Generate a new plan",
+    "refreshLoading": "Analyzing...",
+    "refreshLabel": "Refresh plan"
+  },
+  "stats": {
+    "totalBooks": "Total Books",
+    "savedWords": "Words Saved",
+    "estimateLevel": "Estimated Level"
+  },
+  "analysis": {
+    "loading": "AI is creating your personal plan...",
+    "archetypeLabel": "Your Archetype",
+    "bookLevelLabel": "Book Level",
+    "defaultLevel": "A1 - Beginner",
+    "levelFallback": "Level"
+  },
+  "plan": {
+    "title": "Weekly study plan",
+    "dailyGoalValue": "{{minutes}} min",
+    "dailyGoalLabel": "Daily goal",
+    "focusLabel": "Weekly focus",
+    "milestoneLabel": "Next milestone",
+    "tipsLabel": "Helpful tips"
+  },
+  "labels": {
+    "aiGenerated": "AI Generated"
+  },
+  "achievements": {
+    "title": "Achievements"
+  },
+  "empty": {
+    "title": "No data yet",
+    "subtitle": "Read books and save words so AI can create your personal plan.",
+    "action": "Generate first plan"
+  }
+}

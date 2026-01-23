@@ -1,0 +1,7 @@
+{
+  "title": "Add a new book",
+  "subtitle": "Grow your library. Only .fb2 files are supported.",
+  "dropHint": "Click or drop a file here",
+  "processing": "Processing...",
+  "backToLibrary": "Back to library"
+}

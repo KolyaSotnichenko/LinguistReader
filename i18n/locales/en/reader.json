@@ -1,0 +1,79 @@
+{
+  "highlights": {
+    "savedWordTitle": "Saved word"
+  },
+  "settings": {
+    "title": "Reader settings",
+    "theme": {
+      "paper": "Paper",
+      "sepia": "Sepia",
+      "night": "Night"
+    },
+    "font": {
+      "serif": "Serif",
+      "sans": "Sans"
+    }
+  },
+  "actions": {
+    "recapTitle": "AI chapter recap",
+    "visualizeTitle": "Visualize the scene",
+    "chatTitle": "Character chat",
+    "chatLabel": "Chat",
+    "quizTitle": "Chapter quiz",
+    "quizLabel": "Quiz",
+    "grammar": "Grammar",
+    "simplify": "Simplify"
+  },
+  "footer": {
+    "page": "Page {{page}}"
+  },
+  "nav": {
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "popover": {
+    "thinking": "Thinking...",
+    "saving": "Saving...",
+    "saveToDictionary": "Save to dictionary",
+    "saved": "Saved",
+    "translateTitle": "Translation",
+    "translateSubtitle": "Get a quick translation"
+  },
+  "illustration": {
+    "generating": "Generating illustration...",
+    "failed": "Failed to generate illustration",
+    "caption": "Illustration for page {{page}}",
+    "close": "Close"
+  },
+  "recap": {
+    "title": "AI Recap",
+    "subtitle": "A brief summary of the chapter",
+    "loading": "Generating recap..."
+  },
+  "grammar": {
+    "title": "Grammar explanation",
+    "tenseLabel": "Tense",
+    "structureLabel": "Structure",
+    "explanationLabel": "Explanation"
+  },
+  "simplify": {
+    "title": "Simplified text"
+  },
+  "labels": {
+    "aiGenerated": "AI Generated"
+  },
+  "quiz": {
+    "title": "Chapter quiz",
+    "loadingTitle": "Preparing questions...",
+    "loadingSubtitle": "AI is generating a knowledge check",
+    "completedTitle": "Quiz completed",
+    "score": "Your score: {{score}} out of {{total}}",
+    "backToReading": "Back to reading",
+    "counter": "Question {{current}} of {{total}}",
+    "points": "Points: {{score}}",
+    "explanationLabel": "Explanation",
+    "next": "Next",
+    "finish": "Finish",
+    "loadError": "Failed to load questions."
+  }
+}

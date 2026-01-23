@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, BookPlus, ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { parseFB2 } from '../utils/fb2Parser';
 import { Book } from '../types';
 import { v4 as uuidv4 } from 'uuid';
@@ -14,13 +15,14 @@ interface Props {
 const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
   const addBook = useStore(state => state.addBook);
   const books = useStore(state => state.books);
+  const { t } = useTranslation(['addBook', 'common']);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const processFile = async (file: File) => {
     if (!file.name.endsWith('.fb2')) {
-      alert("Будь ласка, завантажте файл у форматі .fb2");
+      alert(t('errors.invalidFile', { ns: 'common' }));
       return;
     }
     
@@ -31,7 +33,7 @@ const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
       // Check for duplicates
       const isDuplicate = books.some(b => b.title === metadata.title);
       if (isDuplicate) {
-        alert(`Книга "${metadata.title}" вже є у вашій бібліотеці.`);
+        alert(t('errors.duplicateBook', { ns: 'common', title: metadata.title }));
         setLoading(false);
         return;
       }
@@ -54,7 +56,7 @@ const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
       
     } catch (e) {
       console.error(e);
-      alert("Помилка читання файлу.");
+      alert(t('errors.readError', { ns: 'common' }));
       setLoading(false);
     }
   };
@@ -75,7 +77,7 @@ const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
           className="flex items-center gap-2 text-stone-500 hover:text-ink transition font-sans"
         >
           <ArrowLeft size={20} />
-          <span>Назад до бібліотеки</span>
+          <span>{t('backToLibrary', { ns: 'addBook' })}</span>
         </button>
       </div>
 
@@ -92,10 +94,10 @@ const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
           </div>
 
           <h2 className="text-3xl font-display font-bold text-ink mb-3 italic">
-            Додати нову книгу
+            {t('title', { ns: 'addBook' })}
           </h2>
           <p className="text-stone-500 mb-10 font-sans">
-            Розширте свою бібліотеку. Підтримуються тільки файли .fb2.
+            {t('subtitle', { ns: 'addBook' })}
           </p>
 
           <motion.div
@@ -131,7 +133,7 @@ const AddBook: React.FC<Props> = ({ onBack, onBookAdded }) => {
             )}
             
             <div className="text-sm font-medium text-stone-600 font-sans">
-              {loading ? "Обробка..." : "Натисніть або перетягніть файл сюди"}
+              {loading ? t('processing', { ns: 'addBook' }) : t('dropHint', { ns: 'addBook' })}
             </div>
           </motion.div>
         </motion.div>
